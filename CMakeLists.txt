@@ -35,7 +35,7 @@ set(BUILD_TOOLS_DOCS OFF)
 #set(INSTALL_STATIC_LIBS OFF)
 CPMAddPackage("gh:alanxz/rabbitmq-c#035eaa8")
 
-if (WIN32)
+if (WIN32 AND CMAKE_C_COMPILER_ID MATCHES "Clang")
   target_compile_options(rabbitmq-static PRIVATE -Wno-incompatible-pointer-types)
 endif()
 
@@ -63,6 +63,9 @@ if (NOT DEFINED ENV{GEODE_SDK})
 else()
     message(STATUS "Found Geode: $ENV{GEODE_SDK}")
 endif()
+
+# fmt's C++ module target breaks CMake generation with clang-cl (module scanning unsupported)
+set(FMT_MODULE OFF)
 
 add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 

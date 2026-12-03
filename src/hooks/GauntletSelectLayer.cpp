@@ -22,6 +22,7 @@ struct NewGauntlet {
     int gauntletZOrder = 2;
     bool reverseGauntlet = false;
     int itemZOrder = 0;
+    bool showLabels = false;
 };
 
 template<>
@@ -39,6 +40,9 @@ struct matjson::Serialize<NewGauntlet> {
         }
         if (value.contains("itemZOrder")) {
             data.itemZOrder = value["itemZOrder"].asInt().unwrapOrDefault();
+        }
+        if (value.contains("showLabels")) {
+            data.showLabels = value["showLabels"].asBool().unwrapOrDefault();
         }
         if (value.contains("gauntlet")) {
             auto const& g = value["gauntlet"];
@@ -229,6 +233,13 @@ Thanks for their contributions!
                 bgSprite->setZOrder(0);
                 bgSprite->setID("gauntlet-background"_spr);
                 node->addChild(bgSprite);
+
+                if (gd.showLabels) {
+                    for (auto* l : {static_cast<CCNode*>(label), label_shadow, label_gauntlet, label_shadow_gauntlet}) {
+                        l->setVisible(true);
+                        l->setZOrder(l->getZOrder() + 10);
+                    }
+                }
 
                 if (gd.itemZOrder != 0) item->setZOrder(gd.itemZOrder);
                 if (gd.reverseGauntlet) reverseGauntlet(node);
