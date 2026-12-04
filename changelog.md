@@ -1,10 +1,14 @@
 # Changelog
+## <co>v1.7.0-beta.2</c> <cb>(2026-12-03)</c>
+* <cy>Fixed</c> buttons in settings not being clickable
+* <cy>Temporarily removed</c> leaderboards due to crashing.
+
 ## <co>v1.7.0-beta.1</c> <cb>(2026-12-03)</c>
 * <cp>GDUtils ported to Geode v6 (GD 2.2091)</c>
 * <cg>Added Random</c> gauntlet design. (Thanks eli!)
 * <cy>Improved</c> server response.
 
-# <cj>v1.6.1</c> <cb>(2026-08-03)</c>
+## <cj>v1.6.1</c> <cb>(2026-08-03)</c>
 * <cy>Changed</c> rate notifications to use a single shared RabbitMQ stream instead of a dedicated queue per client.
 
 ## <cj>v1.6.0</c> <cb>(2026-08-03)</c>

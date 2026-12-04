@@ -9,21 +9,29 @@ bool PositionNode::init(std::shared_ptr<PositionValue> setting, float width) {
         return false;
     this->setContentSize({ width, 70.f });
     getButtonMenu()->setContentSize({width / 2, 45.F});
-    CCSprite* toggleOn = Build<CCSprite>::createSpriteName("GJ_checkOn_001.png").scale(0.7f).collect();
-    CCSprite* toggleOff = Build<CCSprite>::createSpriteName("GJ_checkOff_001.png").scale(0.7f).collect();
+
     auto currentCorner = static_cast<PositionEnum>(this->getValue());
-    Build<CCMenuItemToggler>::createToggle(toggleOn, toggleOff, [this](auto) {
-        onCornerClick(PositionEnum::TopLeft);
-    }).toggle(currentCorner != PositionEnum::TopLeft).parentAtPos(getButtonMenu(), Anchor::TopLeft).store(m_tlBtn);
-    Build<CCMenuItemToggler>::createToggle(toggleOn, toggleOff, [this](auto) {
-        onCornerClick(PositionEnum::TopRight);
-    }).toggle(currentCorner != PositionEnum::TopRight).parentAtPos(getButtonMenu(), Anchor::TopRight).store(m_trBtn);
-    Build<CCMenuItemToggler>::createToggle(toggleOn, toggleOff, [this](auto) {
-        onCornerClick(PositionEnum::BottomLeft);
-    }).toggle(currentCorner != PositionEnum::BottomLeft).parentAtPos(getButtonMenu(), Anchor::BottomLeft).store(m_blBtn);
-    Build<CCMenuItemToggler>::createToggle(toggleOn, toggleOff, [this](auto) {
-        onCornerClick(PositionEnum::BottomRight);
-    }).toggle(currentCorner != PositionEnum::BottomRight).parentAtPos(getButtonMenu(), Anchor::BottomRight).store(m_brBtn);
+
+    auto cb = [this](Toggler* sender, auto) {
+        onCornerClick(sender);
+    };
+    
+    m_toggleBtns[PositionEnum::TopLeft] = Toggler::createWithStandardSprites(0.7f, cb);
+    getButtonMenu()->addChildAtPosition(m_toggleBtns[PositionEnum::TopLeft], Anchor::TopLeft);
+    m_toggleBtns[PositionEnum::TopLeft]->setToggled(currentCorner == PositionEnum::TopLeft);
+
+    m_toggleBtns[PositionEnum::TopRight] = Toggler::createWithStandardSprites(0.7f, cb);
+    getButtonMenu()->addChildAtPosition(m_toggleBtns[PositionEnum::TopRight], Anchor::TopRight);
+    m_toggleBtns[PositionEnum::TopRight]->setToggled(currentCorner == PositionEnum::TopRight);
+
+    m_toggleBtns[PositionEnum::BottomLeft] = Toggler::createWithStandardSprites(0.7f, cb);
+    getButtonMenu()->addChildAtPosition(m_toggleBtns[PositionEnum::BottomLeft], Anchor::BottomLeft);
+    m_toggleBtns[PositionEnum::BottomLeft]->setToggled(currentCorner == PositionEnum::BottomLeft);
+
+    m_toggleBtns[PositionEnum::BottomRight] = Toggler::createWithStandardSprites(0.7f, cb);
+    getButtonMenu()->addChildAtPosition(m_toggleBtns[PositionEnum::BottomRight], Anchor::BottomRight);
+    m_toggleBtns[PositionEnum::BottomRight]->setToggled(currentCorner == PositionEnum::BottomRight);
+
     getButtonMenu()->updateLayout();
     getButtonMenu()->setAnchorPoint({0.5, 0.5});
     getButtonMenu()->updateAnchoredPosition(Anchor::Center, {0, 0});

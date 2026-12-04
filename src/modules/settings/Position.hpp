@@ -1,5 +1,6 @@
 #pragma once
 #include <defs/geode.hpp>
+#include <Geode/ui/Toggler.hpp>
 enum class PositionEnum : int {
     TopLeft,
     TopRight,
@@ -55,27 +56,29 @@ struct geode::SettingTypeForValueType<PositionEnum> {
 
 class PositionNode : public SettingValueNodeV3<PositionValue> {
 protected:
-    CCMenuItemToggler* m_tlBtn;
-    CCMenuItemToggler* m_trBtn;
-    CCMenuItemToggler* m_blBtn;
-    CCMenuItemToggler* m_brBtn;
+    std::unordered_map<PositionEnum, Toggler*> m_toggleBtns;
     bool init(std::shared_ptr<PositionValue> setting, float width);
     void updateState(CCNode* invoker) override {
         SettingValueNodeV3::updateState(invoker);
     }
+    void onCornerClick(Toggler* toggler) {
+        if (!toggler) return;
+        PositionEnum value = PositionEnum::BottomRight;
+        for (const auto& [pos, node] : m_toggleBtns) {
+            if (node && node == toggler) {
+                onCornerClick(pos);
+                break;
+            }
+        }
+    };
     void onCornerClick(PositionEnum value) {
-        m_tlBtn->toggle(true);
-        m_trBtn->toggle(true);
-        m_blBtn->toggle(true);
-        m_brBtn->toggle(true);
+        for (const auto& [pos, node] : m_toggleBtns) {
+            node->setToggled(node && pos == value);
+        }
         this->setValue(value, nullptr);
     };
     void onResetToDefault() override {
-        m_tlBtn->toggle(true);
-        m_trBtn->toggle(true);
-        m_blBtn->toggle(true);
-        m_brBtn->toggle(false);
-        this->setValue(PositionEnum::BottomRight, nullptr);
+        onCornerClick(PositionEnum::BottomRight);
     }
 public:
     static PositionNode* create(std::shared_ptr<PositionValue> setting, float width) {

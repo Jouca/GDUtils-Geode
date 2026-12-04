@@ -42,7 +42,7 @@ protected:
         this->setContentSize({ width, 35.f });
         getButtonMenu()->setContentWidth(width);
         Build<CCLabelBMFont>::create("Test", "bigFont.fnt").scale(0.6f).parentAtPos(getButtonMenu(), Anchor::Left, {42, 0});
-        Build<CCSprite>::createSpriteName("GJ_playBtn2_001.png").scale(0.4f).intoMenuItem([]() {
+        getButtonMenu()->addChildAtPosition(geode::Button::createWithNode(Build<CCSprite>::createSpriteName("GJ_playBtn2_001.png").scale(0.4f), [](auto) {
             auto scene = CCDirector::sharedDirector()->getRunningScene();
             cycleTypes = cycleTypes + 1;
             if (cycleTypes > 4) cycleTypes = 0;
@@ -119,7 +119,7 @@ protected:
                     break;
             }
             GDUtils::Events::RateEvent::emit(data);
-        }).parentAtPos(getButtonMenu(), Anchor::Right, {-15, 0});
+        }), Anchor::Right, {-15, 0});
         getButtonMenu()->updateLayout();
         getNameLabel()->setVisible(false);
         return true;

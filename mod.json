@@ -1,6 +1,6 @@
 {
     "geode": "6.1.0",
-    "version": "v1.7.0-beta.1",
+    "version": "v1.7.0-beta.2",
     "gd": {
         "win": "2.2091",
         "mac": "2.2091",
@@ -16,7 +16,7 @@
         "source": "https://github.com/Jouca/GDUtils-Geode"
     },
     "dependencies": {
-        "geode.node-ids": ">=v1.23.3",
+        "geode.node-ids": ">=v1.24.0",
         "jouca.badgesapi": ">=v1.5.0"
     },
     "api": {
