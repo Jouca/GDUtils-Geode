@@ -30,7 +30,7 @@ class MoreLeaderboards : public CCLayer {
     CustomListView* leaderboardViewScore = nullptr;
     GJListLayer* listLayer = nullptr;
     LoadingCircle* loading_circle = nullptr;
-    cocos2d::CCArray* displayedData;
+    geode::Ref<CCArray> displayedData;
 
     CCLabelBMFont* page_label = nullptr;
     CCMenuItemSpriteExtra* page_left = nullptr;
@@ -45,16 +45,16 @@ class MoreLeaderboards : public CCLayer {
     std::string data_region = "";
     std::string country_id = "NAN";
 
-    CCMenu* m_menu;
-    CCMenuItemToggler* m_tab1;
-    CCMenuItemToggler* m_tab2;
-    CCMenuItemToggler* m_tab3;
-    CCMenuItemToggler* m_tab4;
-    CCMenuItemToggler* m_tab5;
-    CCMenuItemToggler* m_tab6;
+    CCMenu* m_menu = nullptr;
+    CCMenuItemToggler* m_tab1 = nullptr;
+    CCMenuItemToggler* m_tab2 = nullptr;
+    CCMenuItemToggler* m_tab3 = nullptr;
+    CCMenuItemToggler* m_tab4 = nullptr;
+    CCMenuItemToggler* m_tab5 = nullptr;
+    CCMenuItemToggler* m_tab6 = nullptr;
     int tab_page = 0;
 
-    CCMenuItemSpriteExtra* m_search;
+    CCMenuItemSpriteExtra* m_search = nullptr;
 
 #ifndef GEODE_IS_IOS
     CCClippingNode* m_tabsGradientNode = nullptr;

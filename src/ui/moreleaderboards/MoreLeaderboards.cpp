@@ -21,7 +21,7 @@ std::vector<std::string> MoreLeaderboards::getWords(std::string s, std::string d
     for (int i = 0; i < (int)s.size(); i++) {
         bool flag = true;
         for (int j = 0; j < (int)delim.size(); j++) {
-            if (s[i + j] != delim[j]) flag = false;
+            if (i + j >= (int)s.size() || s[i + j] != delim[j]) flag = false;
         }
         if (flag) {
             if (token.size() > 0) {
@@ -139,11 +139,7 @@ void MoreLeaderboards::onRegion(CCObject*) {
         loading_circle->setParentLayer(this);
         loading_circle->show();
 
-        if (displayedData) {
-            displayedData->release();
-            displayedData = cocos2d::CCArray::create();
-            displayedData->retain();
-        }
+        displayedData = CCArray::create();
         page = 0;
         if (loading) {
             startLoadingMore();
@@ -195,8 +191,7 @@ bool MoreLeaderboards::init(std::string type) {
     auto director = cocos2d::CCDirector::sharedDirector();
     auto size = director->getWinSize();
 
-    displayedData = cocos2d::CCArray::create();
-    displayedData->retain();
+    displayedData = CCArray::create();
 
     auto background = CCSprite::create("GJ_gradientBG.png");
     auto backgroundSize = background->getContentSize();
@@ -317,10 +312,11 @@ void MoreLeaderboards::keyBackClicked() {
 void MoreLeaderboards::fadeLoadingCircle() {
     if (loading_circle == nullptr) return;
     loading_circle->fadeAndRemove();
+    loading_circle = nullptr;
 }
 
 void MoreLeaderboards::handle_request_mods(std::string const& data) {
-    if (!displayedData) { displayedData = CCArray::create(); displayedData->retain(); }
+    if (!displayedData) displayedData = CCArray::create();
     if (data != "-1") {
         displayedData = CCArray::create();
         std::vector<std::string> mods = getWords(data, "|");
@@ -335,13 +331,11 @@ void MoreLeaderboards::handle_request_mods(std::string const& data) {
 }
 
 void MoreLeaderboards::startLoadingMods() {
-    this->retain();
     m_listener.spawn(
         web::WebRequest().get("https://clarifygdps.com/gdutils/modslist.php"),
         [this](web::WebResponse value) {
             if (value.ok()) handle_request_mods(value.string().unwrapOrDefault());
             fadeLoadingCircle();
-            this->release();
         }
     );
 }
@@ -380,7 +374,6 @@ static std::string tabTypeToString(StatsListType t) {
 }
 
 void MoreLeaderboards::startLoadingLeaderboard() {
-    this->retain();
     auto type = tabTypeToString(MoreLeaderboards::g_tab);
     m_lbListener.spawn(
         web::WebRequest()
@@ -394,12 +387,6 @@ void MoreLeaderboards::startLoadingLeaderboard() {
             .get("https://clarifygdps.com/gdutils/moreleaderboards.php"),
         [this](web::WebResponse value) {
             loading = false;
-            auto scene = CCDirector::sharedDirector()->getRunningScene();
-            auto layer = scene->getChildren()->objectAtIndex(0);
-            if (layer == nullptr || typeinfo_cast<MoreLeaderboards*>(layer) == nullptr) {
-                this->release();
-                return;
-            }
             if (!value.ok()) {
                 fadeLoadingCircle();
                 geode::createQuickPopup("Error",
@@ -409,10 +396,9 @@ void MoreLeaderboards::startLoadingLeaderboard() {
                         if (!btn2) { MoreLeaderboards::g_tab = StatsListType::Stars; keyBackClicked(); }
                     }
                 );
-                this->release();
                 return;
             }
-            auto data = value.string().unwrap();
+            auto data = value.string().unwrapOrDefault();
             if (data == "-1" || data.length() < 2) {
                 fadeLoadingCircle();
                 geode::createQuickPopup("Error",
@@ -422,7 +408,6 @@ void MoreLeaderboards::startLoadingLeaderboard() {
                         if (!btn2) { MoreLeaderboards::g_tab = StatsListType::Stars; keyBackClicked(); }
                     }
                 );
-                this->release();
                 return;
             }
             if (data == "-2") {
@@ -433,12 +418,10 @@ void MoreLeaderboards::startLoadingLeaderboard() {
                 )->show();
                 MoreLeaderboards::scroll_int = 0;
                 loadTabPageButtons();
-                this->release();
                 return;
             }
             handle_request_more(data);
             fadeLoadingCircle();
-            this->release();
         }
     );
 }
@@ -448,18 +431,11 @@ void MoreLeaderboards::startLoadingMore() {
         startLoadingLeaderboard();
         return;
     }
-    this->retain();
     m_listener.spawn(
         web::WebRequest().get("https://clarifygdps.com/gdutils/moreleaderboards_region.php"),
         [this](web::WebResponse value) {
             if (!value.ok()) {
                 loading = false;
-                auto scene = CCDirector::sharedDirector()->getRunningScene();
-                auto layer = scene->getChildren()->objectAtIndex(0);
-                if (layer == nullptr || typeinfo_cast<MoreLeaderboards*>(layer) == nullptr) {
-                    this->release();
-                    return;
-                }
                 fadeLoadingCircle();
                 geode::createQuickPopup("Error",
                     "An error occured while sending a request on <cy>our server</c>. Please try again later.",
@@ -468,26 +444,30 @@ void MoreLeaderboards::startLoadingMore() {
                         if (!btn2) { MoreLeaderboards::g_tab = StatsListType::Stars; keyBackClicked(); }
                     }
                 );
-                this->release();
                 return;
             }
-            auto data = value.string().unwrap();
+            auto data = value.string().unwrapOrDefault();
             if (data != "-1") {
                 data_region = data;
                 SelectRegion::displayedData = MoreLeaderboards::getWords(data, "|");
             }
-            this->release();
             startLoadingLeaderboard();
         }
     );
 }
 
 void MoreLeaderboards::handle_request_more(std::string const& data) {
-    if (!displayedData) { displayedData = CCArray::create(); displayedData->retain(); }
+    if (!displayedData) displayedData = CCArray::create();
     if (data != "-1") {
         data_response_moreLB = data;
         displayedData = CCArray::create();
         std::vector<std::string> dataString = getWords(data, "#");
+        if (dataString.size() < 2) {
+            loading = false;
+            fadeLoadingCircle();
+            FLAlertLayer::create(nullptr, "Error", "Invalid response from <cy>our server</c>.", "OK", nullptr, 240.0F)->show();
+            return;
+        }
         std::vector<std::string> users = getWords(dataString[0], "|");
         std::vector<std::string> data_page = getWords(dataString[1], "|");
 
@@ -794,7 +774,7 @@ void MoreLeaderboards::onPageLeft(CCObject*) {
     loading_circle->setParentLayer(this);
     loading_circle->setZOrder(25);
     loading_circle->show();
-    if (displayedData) { displayedData->release(); displayedData = CCArray::create(); displayedData->retain(); }
+    displayedData = CCArray::create();
     page--;
     resetInfos();
     if (loading) { startLoadingMore(); loadPageMore(); }
@@ -809,7 +789,7 @@ void MoreLeaderboards::onPageRight(CCObject*) {
     loading_circle->setZOrder(25);
     loading_circle->setParentLayer(this);
     loading_circle->show();
-    if (displayedData) { displayedData->release(); displayedData = CCArray::create(); displayedData->retain(); }
+    displayedData = CCArray::create();
     page++;
     resetInfos();
     if (loading) { startLoadingMore(); loadPageMore(); }
@@ -833,7 +813,7 @@ void MoreLeaderboards::onTab(CCObject* pSender) {
     loading_circle->setParentLayer(this);
     loading_circle->show();
 
-    if (displayedData) { displayedData->release(); displayedData = CCArray::create(); displayedData->retain(); }
+    displayedData = CCArray::create();
     if (pSender) MoreLeaderboards::g_tab = static_cast<StatsListType>(pSender->getTag());
     resetInfos();
     page = 0;
