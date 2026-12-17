@@ -1,4 +1,7 @@
 # Changelog
+## <co>v1.7.0-beta.4</c> <cb>(2026-12-17)</c>
+* <cy>Fixed</c> RobTop badge sizes on profile & comment.
+
 ## <co>v1.7.0-beta.3</c> <cb>(2026-12-17)</c>
 * <cy>Added back</c> leaderboards to test fiability and fix random crashs happening during web requests.
 * <cy>Improved</c> Updated Leaderboard & RobTop badges (Thanks Patrick61804!).

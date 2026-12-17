@@ -178,6 +178,7 @@ class $modify(GDUtilsProfilePage, ProfilePage) {
                 if (auto modBadge = menu->getChildByID("mod-badge")) {
                     modBadge->removeFromParentAndCleanup(true);
                     auto* spr = Build<CCSprite>::createSpriteName("robtop_badge.png"_spr).collect();
+                    spr->setScale(0.275f);
                     menu->addChild(makeBadgeButton(spr, "mod-badge", []() { onRobTopBadgePressed(); }));
                 }
             }
@@ -326,7 +327,7 @@ class $modify(CustomBadgesCommentCell, CommentCell) {
         if (m_comment->m_userName == "RobTop" && Mod::get()->getSettingValue<bool>("customBadges")) {
             if (auto modBadge = menu->getChildByID("mod-badge")) {
                 modBadge->removeFromParentAndCleanup(true);
-                auto* spr = Build<CCSprite>::createSpriteName("robtop_badge.png"_spr).scale(0.75f).collect();
+                auto* spr = Build<CCSprite>::createSpriteName("robtop_badge.png"_spr).scale(0.150f).collect();
                 auto* badgeBtn = makeBadgeButton(spr, "mod-badge", []() { onRobTopBadgePressed(); });
                 if (getChildByIDRecursive("percentage-label")) {
                     menu->insertBefore(badgeBtn, getChildByIDRecursive("percentage-label"));
