@@ -22,7 +22,7 @@ void MoreLeaderboardsCell::loadFromDict(cocos2d::CCDictionary* content) {
             CCSprite* badge = nullptr;
             if (val == "0") {
                 badge = cocos2d::CCSprite::createWithSpriteFrameName("robtop_badge.png"_spr);
-                badge->setScale(0.275f);
+                badge->setScale(0.3f);
             } else if (val == "2") {
                 badge = cocos2d::CCSprite::createWithSpriteFrameName("modBadge_01_001.png");
             } else if (val == "1") {
@@ -32,7 +32,7 @@ void MoreLeaderboardsCell::loadFromDict(cocos2d::CCDictionary* content) {
             }
             if (badge) {
                 badge->setPosition({30, 20});
-                badge->setScale(1.225f);
+                if (val == "2" || val == "1" || val == "3") badge->setScale(1.225f);
                 this->m_mainLayer->addChild(badge);
             }
         } else if (id == "4") {
