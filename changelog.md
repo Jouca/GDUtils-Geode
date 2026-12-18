@@ -1,6 +1,13 @@
 # Changelog
+## <co>v1.7.0-beta.5</c> <cb>(2026-12-17)</c>
+* <cy>Fixed</c> RobTop badge sizes.
+
+## <co>v1.7.0-beta.3</c> <cb>(2026-12-17)</c>
+* <cy>Added back</c> leaderboards to test fiability and fix random crashs happening during web requests.
+* <cy>Improved</c> Updated Leaderboard & RobTop badges (Thanks Patrick61804!).
+
 ## <co>v1.7.0-beta.2</c> <cb>(2026-12-03)</c>
-* <cy>Fixed</c> buttons in settings not being clickable
+* <cy>Fixed</c> buttons in settings not being clickable.
 * <cy>Temporarily removed</c> leaderboards due to crashing.
 
 ## <co>v1.7.0-beta.1</c> <cb>(2026-12-03)</c>

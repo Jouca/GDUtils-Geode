@@ -119,7 +119,7 @@ class $modify(GDUtilsProfilePage, ProfilePage) {
             std::string alertDesc = "";
             float alertWidth = 300.0f;
             bool isKofi = false;
-            while (data.size() > 0) {
+            while (data.size() >= 2) {
                 std::string id = data[0];
                 std::string name = data[1];
                 if (id == "1") {
@@ -146,7 +146,12 @@ class $modify(GDUtilsProfilePage, ProfilePage) {
             }
             if (accountID_data == accountID) {
                 if (!m_mainLayer->getChildByIDRecursive(badge_id)) {
-                    auto* sprite = Build<CCSprite>::createSpriteName(fmt::format(fmt::runtime("{}"_spr), badge_sprite).c_str())
+                    auto frameName = fmt::format(fmt::runtime("{}"_spr), badge_sprite);
+                    if (!CCSpriteFrameCache::get()->spriteFrameByName(frameName.c_str())) {
+                        log::warn("Unknown badge sprite '{}', skipping", badge_sprite);
+                        continue;
+                    }
+                    auto* sprite = Build<CCSprite>::createSpriteName(frameName.c_str())
                         .scale(badge_scale)
                         .collect();
                     auto* btn = makeBadgeButton(sprite, badge_id, [title = alertTitle, desc = alertDesc, isKofi, width = alertWidth]() {
@@ -173,6 +178,7 @@ class $modify(GDUtilsProfilePage, ProfilePage) {
                 if (auto modBadge = menu->getChildByID("mod-badge")) {
                     modBadge->removeFromParentAndCleanup(true);
                     auto* spr = Build<CCSprite>::createSpriteName("robtop_badge.png"_spr).collect();
+                    spr->setScale(0.275f);
                     menu->addChild(makeBadgeButton(spr, "mod-badge", []() { onRobTopBadgePressed(); }));
                 }
             }
@@ -237,7 +243,7 @@ class $modify(CustomBadgesCommentCell, CommentCell) {
             bool isKofi = false;
             ccColor3B color = { 255, 255, 255 };
 
-            while (data.size() > 0) {
+            while (data.size() >= 2) {
                 std::string id = data[0];
                 std::string name = data[1];
                 if (id == "1") {
@@ -260,11 +266,13 @@ class $modify(CustomBadgesCommentCell, CommentCell) {
                     isKofi = name == "1";
                 } else if (id == "12") {
                     // Get color from HEX
-                    color = ccc3(
-                        hexStringToInt(name.substr(0, 2)),
-                        hexStringToInt(name.substr(2, 2)),
-                        hexStringToInt(name.substr(4, 2))
-                    );
+                    if (name.size() >= 6) {
+                        color = ccc3(
+                            hexStringToInt(name.substr(0, 2)),
+                            hexStringToInt(name.substr(2, 2)),
+                            hexStringToInt(name.substr(4, 2))
+                        );
+                    }
                 }
                 data.erase(data.begin());
                 data.erase(data.begin());
@@ -284,7 +292,12 @@ class $modify(CustomBadgesCommentCell, CommentCell) {
                     }
                 }
                 if (!m_mainLayer->getChildByIDRecursive(badge_id)) {
-                    auto* sprite = Build<CCSprite>::createSpriteName(fmt::format(fmt::runtime("{}"_spr), badge_sprite).c_str())
+                    auto frameName = fmt::format(fmt::runtime("{}"_spr), badge_sprite);
+                    if (!CCSpriteFrameCache::get()->spriteFrameByName(frameName.c_str())) {
+                        log::warn("Unknown badge sprite '{}', skipping", badge_sprite);
+                        continue;
+                    }
+                    auto* sprite = Build<CCSprite>::createSpriteName(frameName.c_str())
                         .scale(badge_scale)
                         .collect();
                     auto* btn = makeBadgeButton(sprite, badge_id, [title = alertTitle, desc = alertDesc, isKofi, width = alertWidth]() {
@@ -314,7 +327,7 @@ class $modify(CustomBadgesCommentCell, CommentCell) {
         if (m_comment->m_userName == "RobTop" && Mod::get()->getSettingValue<bool>("customBadges")) {
             if (auto modBadge = menu->getChildByID("mod-badge")) {
                 modBadge->removeFromParentAndCleanup(true);
-                auto* spr = Build<CCSprite>::createSpriteName("robtop_badge.png"_spr).scale(0.75f).collect();
+                auto* spr = Build<CCSprite>::createSpriteName("robtop_badge.png"_spr).scale(0.150f).collect();
                 auto* badgeBtn = makeBadgeButton(spr, "mod-badge", []() { onRobTopBadgePressed(); });
                 if (getChildByIDRecursive("percentage-label")) {
                     menu->insertBefore(badgeBtn, getChildByIDRecursive("percentage-label"));
