@@ -281,11 +281,12 @@ class $modify(CustomBadgesCommentCell, CommentCell) {
             if (accountID_data == accountID) {
                 bool isCustomColor = (color.r != 255 || color.g != 255 || color.b != 255);
                 if (isCustomColor && !colorSet) {
-                    if (auto textArea = m_mainLayer->getChildByType<TextArea*>(0)) {
-                        CCArrayExt<CCLabelBMFont*> children = textArea->m_label->getChildren();
-                        for (auto label : children) label->setColor(color);
+                    if (auto textArea = m_mainLayer->getChildByType<TextArea*>(0); textArea && textArea->m_label) {
+                        for (auto node : CCArrayExt<CCNode*>(textArea->m_label->getChildren())) {
+                            if (auto rgba = typeinfo_cast<CCRGBAProtocol*>(node)) rgba->setColor(color);
+                        }
                         colorSet = true;
-                    } else if (auto commentText = static_cast<CCLabelBMFont*>(m_mainLayer->getChildByID("comment-text-label"))) {
+                    } else if (auto commentText = typeinfo_cast<CCLabelBMFont*>(m_mainLayer->getChildByID("comment-text-label"))) {
                         commentText->setColor(color);
                         cell->m_comment->m_color = color;
                         colorSet = true;
