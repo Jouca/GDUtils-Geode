@@ -27,10 +27,10 @@ class $modify(CustomLevelInfoLayer, LevelInfoLayer) {
         return demonListCache.erase(key) == 1;
     }
     float getScaleBasedPos(int pos) {
-        if (pos > 0 && pos < 10) return 0.5F;
-        if (pos > 10 && pos < 100) return 0.4F;
-        if (pos > 100 && pos < 1000) return 0.3F;
-        if (pos > 1000 && pos < 10000) return 0.2F;
+        if (pos < 10) return 0.5F;
+        if (pos < 100) return 0.4F;
+        if (pos < 1000) return 0.3F;
+        if (pos < 10000) return 0.2F;
         return 0.1F;
     }
     bool init(GJGameLevel* level, bool p1) { // inspiration le gdbrowser, what does p1 do? idk
